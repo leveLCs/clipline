@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds Clipline.app into ./build without needing Xcode.
+# Builds Clipline.app into ./build. Xcode 26+ compiles the matte app icon.
 # Usage: scripts/build-app.sh [debug|release]
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 export CLANG_MODULE_CACHE_PATH="${CLANG_MODULE_CACHE_PATH:-$PWD/.build/ModuleCache}"
 CONFIG="${1:-release}"
 APP="build/Clipline.app"
-VERSION="0.4.2"
+VERSION="0.4.3"
 
 # Builds one architecture and prints the binary's path.
 # The Command Line Tools for macOS 27 ship an SDK whose SwiftUI needs a macro
@@ -37,22 +37,19 @@ build_arch x86_64
 lipo -create "$OUT/Clipline-arm64" "$OUT/Clipline-x86_64" -output "$OUT/Clipline"
 BIN="$OUT/Clipline"
 
+# Compile the artwork before replacing a previous build.
+mkdir "$OUT/icon"
+DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}" xcrun actool \
+  "$PWD/Sources/Clipline/Resources/AppIcon.icon" --compile "$OUT/icon" --app-icon AppIcon \
+  --platform macosx --target-device mac --minimum-deployment-target 14.0 \
+  --output-partial-info-plist "$OUT/icon/Info.plist" --output-format human-readable-text
+
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Clipline"
 cp Sources/Clipline/Resources/ddddocr_worker.py "$APP/Contents/Resources/"
 
-# Icon
-WORK="$(mktemp -d)"
-swift scripts/make-icon.swift "$WORK/icon.png"
-ICONSET="$WORK/Clipline.iconset"
-mkdir -p "$ICONSET"
-for s in 16 32 128 256 512; do
-  sips -z $s $s "$WORK/icon.png" --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
-  sips -z $((s*2)) $((s*2)) "$WORK/icon.png" --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
-done
-iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/Clipline.icns"
-rm -rf "$WORK"
+cp "$OUT/icon/Assets.car" "$OUT/icon/AppIcon.icns" "$APP/Contents/Resources/"
 
 # Translations: one folder per language, listed in Info.plist so macOS knows
 # which languages the app speaks.
@@ -71,7 +68,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleDisplayName</key><string>Clipline</string>
   <key>CFBundleIdentifier</key><string>io.github.leveLCs.Clipline</string>
   <key>CFBundleExecutable</key><string>Clipline</string>
-  <key>CFBundleIconFile</key><string>Clipline</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundleIconName</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>${VERSION}</string>
   <key>CFBundleVersion</key><string>1</string>

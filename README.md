@@ -60,7 +60,9 @@ OCR 與 QR 使用目前標記後的裁切範圍（不含備註清單）。OCR �
 
 ## Build and test
 
-Requires Apple's Command Line Tools or Xcode. Apple Vision needs no third-party runtime.
+Requires Apple's Command Line Tools and Xcode 26 or later to compile the app icon. Apple Vision needs no third-party runtime.
+
+The app icon uses the approved matte hanging-card artwork in `Sources/Clipline/Resources/AppIcon.icon`, with the glass treatment disabled. `StatusIcon.swift` draws the matching menu-bar card and clip as a native template image for light/dark backgrounds; the filled state indicates clipboard watching. `scripts/build-app.sh` packages both `AppIcon.icns` and `Assets.car` so updates preserve the artwork.
 
 Option OCR needs a one-time installation with [uv](https://docs.astral.sh/uv/) available:
 

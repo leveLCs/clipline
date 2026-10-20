@@ -659,18 +659,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem.menu = menu
     }
 
-    /// The shirt fills in while copied images are hung, so it shows at a
-    /// glance that the clipboard is being watched. It is dimmed while the
-    /// line is empty, so resting in the menu bar and seeing nothing come down
-    /// does not look broken.
+    /// The hanging card fills in while clipboard images are being watched.
     private func updateStatusIcon() {
         let on = ClipboardWatcher.isEnabled
         let count = line.liveCount
         let description = on ? L("Clipline, hanging copied images") : "Clipline"
         let state = count == 0 ? L("The line is empty") : String(format: L("%d on the line"), count)
-        let image = NSImage(systemSymbolName: on ? "doc.text.image.fill" : "viewfinder",
-                            accessibilityDescription: "\(description), \(state)")
-        image?.isTemplate = true
+        let image = StatusIcon.image(watchingClipboard: on)
+        image.accessibilityDescription = "\(description), \(state)"
         statusItem.button?.image = image
         statusItem.button?.appearsDisabled = false
         statusItem.button?.toolTip = "\(description)\n\(state)"
