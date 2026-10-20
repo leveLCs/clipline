@@ -23,6 +23,8 @@ struct AnnotationColor: Equatable, Codable {
     var alpha: CGFloat
     var space: Space
     init(_ color: NSColor) {
+        // Catalog and dynamic colors must be resolved before querying their color space.
+        let color = color.usingType(.componentBased) ?? .black
         let p3 = color.colorSpace == .displayP3
         let converted = color.usingColorSpace(p3 ? .displayP3 : .sRGB) ?? .black
         red = converted.redComponent; green = converted.greenComponent

@@ -106,3 +106,14 @@ Task 4 將 `Markup.shared.requestClose()` 接入 `applicationShouldTerminate`：
 - 0.4.1 universal arm64／x86_64 與固定簽章更新相容驗證通過。正式 App 正常退出時出現未回存標記提示，選「保留變更」後確認程序已結束；備份 0.4.0 再安裝並重啟。正式路徑、0.4.1 版本、binary SHA256 `44c801dfff93487d4859475480e8720ac132952b64b540303a7ebf18fc60885f`、OCR helper 與建置一致，嚴格簽章通過。未重設權限或登入設定。
 
 界線：游標物件與命中一致性由程式測試確認，CUA 截圖的指標覆蓋無法當成系統手掌圖示的視覺證據；未逐一原生驗收所有樣式，也未重做未變更的正式掛圖入口或隱私授權。既有 archive 格式未變，0.4.0 的平面舊圖／分享／本機 archive 限制仍適用。證據保存於忽略版控的 `build/annotation-interaction-verification/`。
+
+## 0.4.2 選色修正（2026-10-20）
+
+- `AnnotationColor` 在讀取 `colorSpace` 前，先以 AppKit 的 `usingType(.componentBased)` 解析 catalog／動態顏色。新增測試先在舊實作重現 `NSInvalidArgumentException`，修正後驗證淺色／深色外觀的系統顏色、自訂動態色、P3、alpha、編碼往返及不支援的 pattern fallback。
+- 兩個選色控制項建立位置改用原生 `.minimal` 色盤及個別 `supportsAlpha`，沿用既有 target/action。一般外框、文字、背景與步驟色彩都走相同安全轉換；沒有新增第三方套件或自製選色器。
+- CUA 實際操作與正式來源相同的隔離測試 App：遮罩由紅改藍，CmdZ／Redo 正確恢復；步驟改橘色背景／藍字，文字改紫色，泡泡分別改藍框／紫字／黃底。四個案例完成回存重開，色彩值保留；泡泡重開後再改青色背景、再次回存重開亦正常，共五次回存。測試 App 重新啟動後，再次確認遮罩藍色保留。
+- 只使用專案生成的隔離圖片，沒有修改使用者截圖。證據與失敗／成功測試輸出在 `build/color-fix-verification/`。
+- 最終 `scripts/test.sh`：11 capture/OCR、53 annotation checks 與 editor assertions 全通過；8 項真實簽章測試通過、0 skip；208 個字串／12 語系通過。另直接檢查四份 archive：新顏色符合實際色盤值，幾何、文字、ID 與其他樣式均未改變，輸出 PNG 雜湊與 archive 記錄相符。
+- 0.4.2 universal arm64／x86_64 與固定簽章更新相容驗證通過。透過正常終止請求退出正式 App，備份 0.4.1，再以驗證過的暫存副本安裝並啟動。正式路徑 `/Applications/Clipline.app`、版本、單一執行程序、OCR helper 與 binary SHA256 `8b6de3a95874c7fec69cff7b103207368a438771089bace1c655ee9d2b833140` 均驗證一致；未修改隱私授權或登入設定。
+
+原生驗收界線：CUA 可操作內嵌色盤，但「顯示顏色⋯」開啟的獨立系統色彩面板沒有出現在工具可操作的視窗中，因此未宣稱實測該面板的 RGB 輸入或透明度滑桿。自訂色、P3 與 alpha 由實際 NSColorWell callback、編碼與回存測試覆蓋。未重做未改動的掛圖入口、隱私授權及 Intel 實機驗收。

@@ -17,6 +17,7 @@ struct AnnotationTests {
             ("Missing corrupt and unsupported archives never silently restore", tests.archiveRecovery),
             ("Archive keeps crop notes P3 and transparency while exports stay flat", tests.archivePrivacy),
             ("Dynamic step numbering and Codable P3 style", tests.numbering),
+            ("Catalog and dynamic colors resolve safely and retain components", tests.colorInputs),
             ("Exact crop excludes outside pixels", tests.crop),
             ("All eight EXIF orientations", tests.orientations),
             ("Actual source UTI and normalized metadata", tests.formats),
@@ -739,6 +740,31 @@ struct AnnotationTests {
         for _ in 0..<100 { doc.undo() }
         expect(!doc.canUndo && doc.state.annotations.first?.text == "4")
         doc.commit(state: state, label: "Branch"); expect(!doc.canRedo)
+    }
+
+    func colorInputs() throws {
+        let dynamic = NSColor(name: "Clipline QA color") { _ in
+            NSColor(srgbRed: 0.2, green: 0.4, blue: 0.7, alpha: 0.6)
+        }
+        let resolved = AnnotationColor(dynamic)
+        expect(abs(resolved.red - 0.2) < 0.001 && abs(resolved.green - 0.4) < 0.001)
+        expect(abs(resolved.blue - 0.7) < 0.001 && abs(resolved.alpha - 0.6) < 0.001)
+        for appearance in [NSAppearance.Name.aqua, .darkAqua] {
+            NSAppearance(named: appearance)!.performAsCurrentDrawingAppearance {
+                for input in [NSColor.systemBlue, .labelColor, .controlAccentColor] {
+                    let color = AnnotationColor(input).nsColor.usingColorSpace(.sRGB)!
+                    let expected = input.usingColorSpace(.sRGB)!
+                    expect(abs(color.redComponent - expected.redComponent) < 0.001)
+                    expect(abs(color.greenComponent - expected.greenComponent) < 0.001)
+                    expect(abs(color.blueComponent - expected.blueComponent) < 0.001)
+                    expect(abs(color.alphaComponent - expected.alphaComponent) < 0.001)
+                }
+            }
+        }
+        let p3 = AnnotationColor(NSColor(displayP3Red: 0.9, green: 0.2, blue: 0.1, alpha: 0.7))
+        expect(p3.space == .displayP3 && p3.red == 0.9 && p3.alpha == 0.7)
+        expect(try JSONDecoder().decode(AnnotationColor.self, from: JSONEncoder().encode(resolved)) == resolved)
+        expect(AnnotationColor(NSColor(patternImage: NSImage(size: NSSize(width: 2, height: 2)))) == .black)
     }
 
     func numbering() throws {

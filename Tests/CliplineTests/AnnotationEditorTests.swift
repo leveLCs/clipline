@@ -47,6 +47,10 @@ import Vision
         wells[0].sendAction(wells[0].action, to: wells[0].target)
         assert(editedStyle?.backgroundColor.space == .displayP3 && editedStyle?.backgroundColor.alpha == 0.7)
         assert(editedStyle?.textColor == .white)
+        wells[1].color = .systemBlue
+        wells[1].sendAction(wells[1].action, to: wells[1].target)
+        assert(editedStyle?.textColor == AnnotationColor(.systemBlue))
+        assert(editedStyle?.backgroundColor.space == .displayP3 && editedStyle?.backgroundColor.alpha == 0.7)
         // Drive the same Canvas keyboard route as Cmd-Z, without showing a window or posting system events.
         let history = AnnotationDocument(image: image)
         let rectangle = Annotation(kind: .rectangle, rect: CGRect(x: 10, y: 10, width: 60, height: 40))
@@ -64,7 +68,8 @@ import Vision
         let widthSlider = descendants(historyInspector).compactMap { $0 as? NSSlider }.first!
         widthSlider.doubleValue = 18; widthSlider.sendAction(widthSlider.action, to: widthSlider.target)
         let colorWell = descendants(historyInspector).compactMap { $0 as? NSColorWell }.first!
-        colorWell.color = .blue; colorWell.sendAction(colorWell.action, to: colorWell.target)
+        colorWell.color = .systemBlue; colorWell.sendAction(colorWell.action, to: colorWell.target)
+        assert(history.state.annotations[0].style.color == AnnotationColor(.systemBlue))
         let undoKey = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0, windowNumber: 0, context: nil, characters: "z", charactersIgnoringModifiers: "z", isARepeat: false, keyCode: 6)!
         let redoKey = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [.command, .shift], timestamp: 0, windowNumber: 0, context: nil, characters: "z", charactersIgnoringModifiers: "z", isARepeat: false, keyCode: 6)!
         var regressions = 0

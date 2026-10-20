@@ -40,7 +40,7 @@ import AppKit
             slider(L("Annotation size"), key: \.size, range: 12...160)
             let colors = NSStackView(); colors.spacing = 7; colors.alignment = .centerY
             for (title, key) in [(L("Background"), \AnnotationStyle.backgroundColor), (L("Text color"), \AnnotationStyle.textColor)] {
-                let well = NSColorWell(); well.color = style[keyPath: key].nsColor
+                let well = NSColorWell(style: .minimal); well.color = style[keyPath: key].nsColor; well.supportsAlpha = true
                 well.widthAnchor.constraint(equalToConstant: 34).isActive = true; well.heightAnchor.constraint(equalToConstant: 24).isActive = true
                 well.setAccessibilityLabel(title)
                 bind(well) { [weak self] control in self?.style[keyPath: key] = AnnotationColor((control as! NSColorWell).color); self?.changed() }
@@ -150,9 +150,8 @@ import AppKit
         row(title, NSStackView(views: [slider, value]))
     }
     private func color(_ title: String, key: WritableKeyPath<AnnotationStyle, AnnotationColor>) {
-        let well = NSColorWell(); well.color = style[keyPath: key].nsColor
+        let well = NSColorWell(style: .minimal); well.color = style[keyPath: key].nsColor; well.supportsAlpha = true
         well.widthAnchor.constraint(equalToConstant: 50).isActive = true; well.heightAnchor.constraint(equalToConstant: 23).isActive = true
-        NSColorPanel.shared.showsAlpha = true
         bind(well) { [weak self] control in self?.style[keyPath: key] = AnnotationColor((control as! NSColorWell).color); self?.changed() }
         row(title, well)
     }
