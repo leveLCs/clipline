@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 export CLANG_MODULE_CACHE_PATH="${CLANG_MODULE_CACHE_PATH:-$PWD/.build/ModuleCache}"
 CONFIG="${1:-release}"
 APP="build/Clipline.app"
-VERSION="0.4.3"
+VERSION="0.5.0"
 
 # Builds one architecture and prints the binary's path.
 # The Command Line Tools for macOS 27 ship an SDK whose SwiftUI needs a macro
@@ -84,6 +84,16 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <string>Clipline watches the folder you chose so it can hang new images on the line.</string>
   <key>NSDownloadsFolderUsageDescription</key>
   <string>Clipline watches the folder you chose so it can hang new images on the line.</string>
+  <key>NSServices</key>
+  <array>
+    <dict>
+      <key>NSMenuItem</key><dict><key>default</key><string>Hang on Clipline</string></dict>
+      <key>NSMessage</key><string>hangOnLine</string>
+      <key>NSPortName</key><string>Clipline</string>
+      <key>NSRequiredContext</key><dict/>
+      <key>NSSendFileTypes</key><array><string>public.image</string></array>
+    </dict>
+  </array>
 </dict>
 </plist>
 PLIST

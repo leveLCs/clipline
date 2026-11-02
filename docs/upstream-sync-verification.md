@@ -1,0 +1,48 @@
+# Tendedero v1.8.1 同步候選驗證
+
+2026-11-02：Clipline 0.5.0 僅保存於隔離候選分支，**尚未整合至維護分支、推送或安裝**。目前正式安裝版仍為 0.4.3。
+
+## 上游與合併範圍
+
+- GitHub 官方 releases 全頁查詢排除 draft／prerelease，最新正式版為 [v1.8.1](https://github.com/alejandrobujan/tendedero/releases/tag/v1.8.1)，發布時間 2026-11-01T02:17:17Z。
+- 已核對 tag 對應 `6df2cfe6455b39c0356c606992361b08ae6b8941`；維護分支 `fa713c013d9b5a1efefafc5e203ca4a82e45d37e` 尚未包含該 commit。差異以已包含的 v1.6.0 為起點，並閱讀中間正式版說明。
+- 納入完整圖片寫入檢查、固定圖片、暫放視窗、Hang on Clipline 系統服務、指向圖片時的 Space／Delete、掛圖列 CmdZ 放回、垃圾桶復原、剪貼簿追隨搬移、掛圖空位與 Space 切換修正。
+- 保留 Clipline 品牌、圖示、資料位置、自製標記、固定簽章流程與既有 OCR；未引入上游系統 Markup 或品牌素材。服務字串補齊 12 語系。
+- CaptureController／CaptureSelection／CaptureMode／DdddOCR、AnnotationArchive／AnnotationDocument／AnnotationRenderer、StatusIcon 及簽章程式均未變更。
+
+## 相容性修正
+
+- HEIC box 長度先用 UInt64 解析並限制於剩餘 bytes，避免惡意或損毀長度造成整數溢位。原始行為的崩潰及修正後通過均已記錄。
+- 放回圖片時不得淘汰暫放中的圖片；手動固定的新圖必須在容量判斷前標為固定，避免固定區已滿時把新圖自己移除。兩項均有修正前失敗、修正後通過的回歸案例。
+- 暫放視窗建立成功才將圖片標為暫放；從暫放圖片開啟標記前掛回，避免回存後仍顯示舊圖。
+- 擷取中、標記中、App 有鍵盤焦點視窗、選單或拖曳期間，不借用掛圖列的 Space／Delete／CmdZ；焦點切換立即釋放，callback 再檢查當前條件。
+- 原生框選掛圖仍採原選取位置與即時展開；只有系統已播放快門聲的截圖省略重複音效。
+
+## 已完成檢查
+
+使用安裝中的獨立 ddddocr 環境與 macOS 26.5 SDK，未使用假引擎輸出。
+
+| 檢查 | 實際結果 |
+| --- | --- |
+| 合併前 scripts/test.sh | 11 capture、53 annotation、editor assertions 通過 |
+| 最終 scripts/test.sh | 11 capture、53 annotation、editor assertions 與新增 4 組檢查通過 |
+| 真實引擎 | Vision 正體中文／英文、ddddocr、Vision QR 通過 |
+| 新增回歸 | HEIC 邊界、完整／未完整圖片、固定／暫放／放回、真實資料夾監看與停止後不送達通過 |
+| swift scripts/check-strings.swift | 215 字串、12 語系通過 |
+| 獨立程式審查 | upstream_v181_review 最終複審無額外程式阻擋；git diff --check 通過 |
+| 固定簽章 preflight | 預設配置的憑證可找到 |
+| Tests/SigningTests.py | 8 項實際執行，4 通過、4 失敗、0 skipped；正向簽署回傳 errSecInternalComponent |
+| 已安裝 App | 固定簽章驗證通過，二進位與本次開始前的 0.4.3 雜湊相同 |
+
+監看測試曾因 macOS 回傳 `/private/var`、測試預期 `/var` 而誤判；最終比較兩端既存檔案的 canonical path，仍驗證只有一次事件，以及停止後不再送達。這不是 production watcher 的額外修改。
+
+忽略版控的證據保存在本候選 worktree 的 `build/upstream-sync/`：`baseline-tests.log`、`candidate-tests.log`、`strings.log`、`signing-tests.log`、HEIC／Held／manual-pin 修正前失敗紀錄及 `validation-result.json`。自動流程狀態保存於主專案同名目錄的 `state.json`。
+
+## 阻擋與續驗
+
+1. 固定憑證實際簽署失敗：preflight 成功不代表私鑰可完成簽署。尚未確認 errSecInternalComponent 的根本原因；沒有重建憑證、變更鑰匙圈存取設定或退回 ad-hoc。簽章測試未通過，因此 release build、arm64／x86_64 最終 bundle 與 verify-update 尚未執行。
+2. CUA 使用 `/Applications/Clipline.app` 取得 App 持續回傳 `timeoutReached`；bundle ID 又因多份備份而不唯一。未能完成原生掛圖、借鍵、暫放／掛回、長按／右鍵標記與擷取互動驗收。單元測試不能取代這些驗收。
+
+解除阻擋後，先核對此候選、最新維護分支／遠端與安裝版，再重跑固定簽章測試與最終建置，確認雙架構、資源、Info.plist、DR 與 verify-update。必須原生驗證：Control／Option 模式與取消；指向掛圖時 Space／Delete／CmdZ，離開掛圖或進入擷取／標記時回到原鍵盤行為；暫放縮放、掛回、標記後縮圖更新；固定圖片與服務；Space 切換及既有掛圖互動。保存模型未變更，仍依 annotation-verification.md 的既有契約回歸。
+
+所有必要驗證通過前，不快轉維護分支、不推送、不更新正式 App。正式版 0.4.3 的二進位 SHA256 為 `e4f612903ae9de530bdf9d84c38cc44d8cbb9ad5ddffed94804b46bacbae4fe8`。

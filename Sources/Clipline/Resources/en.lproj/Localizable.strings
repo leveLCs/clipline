@@ -221,3 +221,12 @@
 "The editable annotation data could not be opened. The image has not been changed." = "The editable annotation data could not be opened. The image has not been changed.";
 "The image was changed outside Clipline. Previous annotations could not be restored." = "The image was changed outside Clipline. Previous annotations could not be restored.";
 "Editable annotations are unavailable on this Mac. Opened as a flat image." = "Editable annotations are unavailable on this Mac. Opened as a flat image.";
+
+/* Upstream pinning and holding */
+"Put back" = "Put back";
+"Pin" = "Pin";
+"Unpin" = "Unpin";
+"Hold" = "Hold";
+"Hang back" = "Hang back";
+"Hang everything back" = "Hang everything back";
+"Actual Size" = "Actual Size";

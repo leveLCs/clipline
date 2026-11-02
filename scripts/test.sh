@@ -11,3 +11,4 @@ swiftc -parse-as-library -o .build/checks/capture-checks \
 .build/checks/capture-checks
 scripts/test-annotations.sh
 scripts/test-annotation-editor.sh
+scripts/test-upstream.sh

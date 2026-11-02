@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
     static let shared = Markup()
     var onSaved: (URL) -> Void = { _ in }
     private var document: AnnotationDocument?
+    var isEditing: Bool { document != nil }
     private var canvas: AnnotationCanvas?
     private var window: NSWindow?
     private var toolbar: AnnotationToolbar?

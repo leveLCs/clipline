@@ -49,6 +49,35 @@ struct Shortcut: Equatable {
     static let capture = Shortcut(keyCode: kVK_ANSI_2, modifiers: [.command, .shift], key: "2")
     static let standard = Shortcut(keyCode: kVK_ANSI_T, modifiers: [.control, .option], key: "t")
 
+    /// ⌘Z, for Put back while the pointer is on the line. A hot key is a key
+    /// on the keyboard, not a letter, so it is the key that types Z with
+    /// Command held in the layout in use: on AZERTY, where QWERTY has W.
+    static var putBack: Shortcut {
+        Shortcut(keyCode: keyCode(typing: "z") ?? kVK_ANSI_Z, modifiers: .command, key: "z")
+    }
+
+    /// The key that types this letter with Command held, in a keyboard
+    /// layout, by default the one in use.
+    static func keyCode(typing letter: String,
+                        in source: TISInputSource? = TISCopyCurrentKeyboardLayoutInputSource()?.takeRetainedValue()) -> Int? {
+        guard let source, let data = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) else { return nil }
+        let layout = Unmanaged<CFData>.fromOpaque(data).takeUnretainedValue() as Data
+        return layout.withUnsafeBytes { bytes -> Int? in
+            guard let keys = bytes.baseAddress?.assumingMemoryBound(to: UCKeyboardLayout.self) else { return nil }
+            let command = UInt32((cmdKey >> 8) & 0xFF)
+            for code in 0..<128 {
+                var dead: UInt32 = 0
+                var chars = [UniChar](repeating: 0, count: 4)
+                var length = 0
+                let status = UCKeyTranslate(keys, UInt16(code), UInt16(kUCKeyActionDown), command,
+                                            UInt32(LMGetKbdType()), OptionBits(kUCKeyTranslateNoDeadKeysBit),
+                                            &dead, chars.count, &length, &chars)
+                if status == noErr, String(utf16CodeUnits: chars, count: length).lowercased() == letter { return code }
+            }
+            return nil
+        }
+    }
+
     private static let defaultsKey = "shortcut"
 
     /// The user's choice. Nil means no shortcut at all.
