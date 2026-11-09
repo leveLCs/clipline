@@ -1,5 +1,7 @@
 # Tendedero v1.8.1 同步候選驗證
 
+2026-11-09 最新狀態：固定簽署的 8 項測試、完整功能回歸、12 語系、arm64／x86_64 正式建置與 verify-update 全數通過。原生操作仍因 CUA 無法取得 Clipline 而未驗收；候選 App 已保留，未整合、推送或安裝，正式版維持 0.4.3。以下保留 11 月 2 日的歷史紀錄，最新證據見文末。
+
 2026-11-02：Clipline 0.5.0 僅保存於隔離候選分支，**尚未整合至維護分支、推送或安裝**。目前正式安裝版仍為 0.4.3。
 
 ## 上游與合併範圍
@@ -46,3 +48,12 @@
 解除阻擋後，先核對此候選、最新維護分支／遠端與安裝版，再重跑固定簽章測試與最終建置，確認雙架構、資源、Info.plist、DR 與 verify-update。必須原生驗證：Control／Option 模式與取消；指向掛圖時 Space／Delete／CmdZ，離開掛圖或進入擷取／標記時回到原鍵盤行為；暫放縮放、掛回、標記後縮圖更新；固定圖片與服務；Space 切換及既有掛圖互動。保存模型未變更，仍依 annotation-verification.md 的既有契約回歸。
 
 所有必要驗證通過前，不快轉維護分支、不推送、不更新正式 App。正式版 0.4.3 的二進位 SHA256 為 `e4f612903ae9de530bdf9d84c38cc44d8cbb9ad5ddffed94804b46bacbae4fe8`。
+
+## 2026-11-09 續驗
+
+- GitHub 官方 releases 重新查詢共 11 個正式版，最新仍為 v1.8.1；tag commit 未變。新增的同內容 DMG 資產不作為新來源版本。維護分支、origin 分支及本機候選程式均未變更，11 月 2 日的獨立程式審查仍適用。
+- 固定配置 preflight 及 8 項 SigningTests 全通過，0 skipped；先前 errSecInternalComponent 本次未再出現。沒有更改憑證、鑰匙圈設定或 DR。
+- 完整 scripts/test.sh 通過 11 項 capture、53 項 annotation、editor assertions 及新增 4 組上游回歸；包含真實 Vision／ddddocr／QR。check-strings 通過 215 字串、12 語系。
+- scripts/build-app.sh 完成 Clipline 0.5.0 的 arm64／x86_64 正式建置；Info.plist、12 語系服務字串、圖示與 OCR helper 資源已檢查。signing.py verify-update 同時驗證候選與 /Applications/Clipline.app 的固定憑證、資源及各架構 DR 通過。
+- CUA getApp 的完整安裝路徑仍回傳 timeoutReached，listApps 也沒有 Clipline；必要原生互動未驗收，因此沒有啟動候選、退出正式版、快轉維護分支、推送或安裝。沒有把簽章相容宣稱為螢幕錄製授權延續的實測。
+- 本次產物與證據位於候選 worktree 的 build/Clipline.app 及 build/upstream-sync/2026-11-09/。validation-result.json 記錄完整 bundle 檔案雜湊、測試來源 commit 與 log 雜湊。續驗時先核對來源、產物、固定憑證及安裝版，原生驗收通過前不得安裝。
