@@ -201,6 +201,7 @@ final class AnnotationCanvas: NSView, NSTextViewDelegate {
     var onSelectionChanged: ((Annotation?) -> Void)?
     var onDocumentChanged: (() -> Void)?
     var onFinish: (() -> Void)?
+    var onSave: (() -> Void)?
     var onCancel: (() -> Void)?
     var onCopy: (() -> Void)?
     var onOCR: (() -> Void)?
@@ -640,6 +641,9 @@ final class AnnotationCanvas: NSView, NSTextViewDelegate {
     }
     override func cancelOperation(_ sender: Any?) { escape() }
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        // Before the text fields, so ⌘S also works while typing.
+        if event.modifierFlags.intersection([.command, .option, .control, .shift]) == .command,
+           event.charactersIgnoringModifiers?.lowercased() == "s" { onSave?(); return true }
         if let text = window?.firstResponder as? NSTextView {
             if text === editor { return text.performKeyEquivalent(with: event) }
             return text.performAnnotationTextCommand(with: event)

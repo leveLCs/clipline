@@ -71,9 +71,16 @@ import UniformTypeIdentifiers
         canvas = nil; document = nil; toolbar = nil; inspector = nil; dimensions = nil; status = nil; sharingPicker = nil
     }
     @discardableResult private func finish() -> Bool {
+        guard save() else { return false }
+        dispose(); return true
+    }
+    /// Saves to the original and keeps the editor open.
+    @discardableResult private func save() -> Bool {
         guard let document, let url = document.sourceURL else { return false }
         commitPendingEdits()
-        do { try document.saveOriginal(); dispose(); onSaved(url); return true }
+        // Writing an unchanged image again would only recompress it.
+        guard document.isDirty else { return true }
+        do { try document.saveOriginal(); onSaved(url); status?.stringValue = L("Image saved"); return true }
         catch { showError(error); return false }
     }
     private func buildWindow(_ document: AnnotationDocument) {
@@ -103,9 +110,11 @@ import UniformTypeIdentifiers
         ])
         header.spacing = 12; header.translatesAutoresizingMaskIntoConstraints = false; content.addSubview(header)
         let finish = AnnotationButton(L("Finish and save to original"), symbol: "pin.fill") { [weak self] in _ = self?.finish() }
+        let save = AnnotationButton(L("Save")) { [weak self] in _ = self?.save() }
+        save.toolTip = L("Save") + " (⌘S)"
         let close = AnnotationButton(L("Close"), symbol: "xmark") { [weak self] in _ = self?.requestClose() }
         let preferences = AnnotationButton(L("Editor settings"), symbol: "slider.horizontal.3") { [weak self] in self?.showSettings() }
-        let ending = NSStackView(views: [dimensions, preferences, finish]); ending.spacing = 14
+        let ending = NSStackView(views: [dimensions, preferences, save, finish]); ending.spacing = 14
         ending.wantsLayer = true; ending.layer?.cornerRadius = 13; ending.layer?.backgroundColor = NSColor(white: 0.15, alpha: 1).cgColor
         ending.edgeInsets = NSEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
         ending.translatesAutoresizingMaskIntoConstraints = false
@@ -138,6 +147,7 @@ import UniformTypeIdentifiers
         canvas.onSelectionChanged = { [weak self] _ in self?.refreshInspector() }
         canvas.onDocumentChanged = { [weak self] in self?.refresh() }
         canvas.onFinish = { [weak self] in _ = self?.finish() }
+        canvas.onSave = { [weak self] in _ = self?.save() }
         canvas.onCancel = { [weak self] in _ = self?.requestClose() }
         canvas.onCopy = { [weak self] in self?.copyImage() }
         canvas.onOCR = { [weak self] in self?.recognize(qr: false) }

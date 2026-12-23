@@ -179,6 +179,35 @@ import Vision
         imageCopies = 0
         _ = mainWindow.performKeyEquivalent(with: copyKey)
         check(imageCopies == 1, "image copy shortcut remains active outside text fields")
+        // ⌘S reaches the canvas from the image and while a text field has the keyboard.
+        var saves = 0; inspectorCanvas.onSave = { saves += 1 }
+        let saveKey = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0, windowNumber: mainWindow.windowNumber, context: nil, characters: "s", charactersIgnoringModifiers: "s", isARepeat: false, keyCode: 1)!
+        _ = mainWindow.performKeyEquivalent(with: saveKey)
+        descendants(routingInspector).compactMap { $0 as? NSTextField }.first { $0.isEditable }!.selectText(nil)
+        _ = mainWindow.performKeyEquivalent(with: saveKey)
+        check(saves == 2, "Command-S saves from the image and from a text field")
+        // The real editor: Save writes the original and stays open; closing then asks nothing.
+        let editedURL = FileManager.default.temporaryDirectory.appendingPathComponent("annotation-save-\(UUID().uuidString).png")
+        try AnnotationRenderer.encode(image).write(to: editedURL)
+        defer { try? FileManager.default.removeItem(at: editedURL) }
+        let untouched = try Data(contentsOf: editedURL)
+        var savedURLs: [URL] = []; Markup.shared.onSaved = { savedURLs.append($0) }
+        Markup.shared.edit(editedURL)
+        let editorWindow = NSApp.windows.first { $0.title.contains(editedURL.lastPathComponent) }!
+        let editorViews = descendants(editorWindow.contentView!)
+        let saveButton = editorViews.compactMap { $0 as? AnnotationButton }.first { $0.title == L("Save") }!
+        saveButton.performClick(nil)
+        check(try Data(contentsOf: editedURL) == untouched && savedURLs.isEmpty, "Save leaves an unchanged image alone")
+        let liveCanvas = editorViews.compactMap { $0 as? AnnotationCanvas }.first!
+        for round in 1...2 {
+            var next = liveCanvas.document.state; next.annotations.append(Annotation(kind: .rectangle, rect: CGRect(x: 10 * round, y: 10, width: 60, height: 40)))
+            liveCanvas.document.commit(state: next, label: "Edit")
+            let before = try Data(contentsOf: editedURL)
+            saveButton.performClick(nil)
+            check(try Data(contentsOf: editedURL) != before && savedURLs.count == round, "Save \(round) writes the original")
+            check(editorWindow.isVisible && !editorWindow.isDocumentEdited, "The editor stays open and clean after save \(round)")
+        }
+        check(Markup.shared.requestClose() && !editorWindow.isVisible, "Closing after Save asks nothing")
         let exportPanel = NSSavePanel()
         exportPanel.nameFieldStringValue = "native-tools.png"
         Markup.configureExportPanel(exportPanel, type: .jpeg)
@@ -188,6 +217,7 @@ import Vision
         check(exportPanel.allowedContentTypes == [.png] && exportPanel.nameFieldStringValue == "custom.name.png", "PNG selector replaces the JPEG suffix and preserves the base name")
         if regressions > 0 { exit(1) }
         print("PASS no-menu inspector and auxiliary field editors copy/undo/redo; PNG/JPEG panel filenames match format")
+        print("PASS Save and Command-S write the original and keep the editor open")
         print("PASS pending overview text reaches rendered/saved output and dirty close; keyboard undo/redo refreshes inspector")
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

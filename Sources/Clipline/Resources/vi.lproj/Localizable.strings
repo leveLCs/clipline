@@ -1,0 +1,168 @@
+/* Vietnamese. */
+
+/* AppDelegate */
+"Let Clipline handle your screenshots?" = "Cho phép Clipline quản lý ảnh chụp màn hình?";
+"Screenshots will hang on the line the instant you take them, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep it, or discard it with the cross. You can turn this off from the menu bar, and your settings come back when Clipline quits." = "Ảnh chụp màn hình sẽ được treo ngay lên dây phơi khi bạn chụp, không hiện hình thu nhỏ nổi và không chất đống trên Màn hình nền. Kéo ảnh vào thư mục để giữ lại, hoặc bấm dấu chéo để bỏ đi. Bạn có thể tắt tùy chọn này trên thanh menu, và cài đặt cũ sẽ được khôi phục khi thoát Clipline.";
+"Turn on" = "Bật";
+"Not now" = "Để sau";
+"Hide line" = "Ẩn dây phơi";
+"Show line" = "Hiện dây phơi";
+"Take everything down" = "Gỡ hết xuống";
+"Put back" = "Treo lại";
+"Screenshots" = "Ảnh chụp màn hình";
+"Handle screenshots" = "Quản lý ảnh chụp màn hình";
+"Screenshots hang instantly and skip the Desktop" = "Ảnh chụp được treo ngay và không lưu ra Màn hình nền";
+"Copy each screenshot" = "Sao chép mỗi ảnh chụp";
+"Each new screenshot goes to the clipboard as it hangs" = "Mỗi ảnh chụp mới được sao chép vào bộ nhớ tạm khi được treo";
+"Open screenshots folder" = "Mở thư mục ảnh chụp";
+"Sounds" = "Âm thanh";
+"Open at login" = "Mở khi đăng nhập";
+"Check for Updates…" = "Kiểm tra bản cập nhật…";
+"Quit Clipline" = "Thoát Clipline";
+"Could not change the login setting" = "Không thể thay đổi cài đặt mở khi đăng nhập";
+"Move Clipline to the Applications folder and try again." = "Hãy chuyển Clipline vào thư mục Ứng dụng rồi thử lại.";
+"Keep on line" = "Giữ trên dây";
+"As many as fit" = "Vừa đủ chiều ngang";
+"Also watch folders" = "Theo dõi thêm thư mục";
+"Add Folder…" = "Thêm thư mục…";
+"Watch" = "Theo dõi";
+"Show “%@” in Finder" = "Hiển thị “%@” trong Finder";
+"New images saved to this folder will hang on the line." = "Ảnh mới lưu vào thư mục này sẽ được treo lên dây phơi.";
+"Shortcut" = "Phím tắt";
+"Change Shortcut…" = "Đổi phím tắt…";
+"Change Shortcut" = "Đổi phím tắt";
+"None" = "Không có";
+"Space" = "Space";
+"Press the new shortcut" = "Nhấn tổ hợp phím tắt mới";
+"Escape cancels. Delete removes the shortcut." = "Nhấn Escape để hủy. Nhấn Delete để xóa phím tắt.";
+"Size" = "Kích thước";
+"Small" = "Nhỏ";
+"Medium" = "Trung bình";
+"Large" = "Lớn";
+"Bring the line down" = "Kéo dây phơi xuống";
+"When the pointer rests in the menu bar" = "Khi đặt con trỏ ở thanh menu";
+"When something new hangs" = "Khi có mục mới được treo";
+"Over full screen apps" = "Hiển thị đè lên ứng dụng toàn màn hình";
+"Hang what you copy" = "Treo nội dung đã sao chép";
+"Images" = "Hình ảnh";
+"Text" = "Văn bản";
+"Links" = "Liên kết";
+"Images you copy hang on the line too" = "Hình ảnh bạn sao chép cũng được treo lên dây";
+"Clipline, hanging copied images" = "Clipline, đang treo hình ảnh đã sao chép";
+"The line is empty" = "Dây phơi trống";
+"%d on the line" = "%d mục trên dây";
+
+/* GrabArea */
+"Copy" = "Sao chép";
+"Copy Path" = "Sao chép đường dẫn";
+"Copy Paths" = "Sao chép các đường dẫn";
+"Open" = "Mở";
+"Open Link" = "Mở liên kết";
+"Quick Look" = "Xem nhanh";
+"Markup" = "Đánh dấu";
+"Show in Finder" = "Hiển thị trong Finder";
+"Share…" = "Chia sẻ…";
+"Save to Desktop" = "Lưu vào Màn hình nền";
+"Discard" = "Bỏ đi";
+"Take down" = "Gỡ khỏi dây";
+"Move to Trash" = "Chuyển vào Thùng rác";
+"Take down everything to the left" = "Gỡ hết phía bên trái";
+"Take down everything to the right" = "Gỡ hết phía bên phải";
+
+/* LineView */
+"Take a screenshot and it will hang here" = "Chụp ảnh màn hình và ảnh sẽ treo tại đây";
+
+/* PeggedView */
+"Copied" = "Đã sao chép";
+
+/* Pinning and holding photos */
+"Pin" = "Ghim";
+"Unpin" = "Bỏ ghim";
+"Hold" = "Giữ trên tay";
+"Hang back" = "Treo lại lên dây";
+"Hang everything back" = "Treo lại tất cả lên dây";
+"Actual Size" = "Kích thước thực";
+
+/* Selecting photos */
+"%d selected" = "Đã chọn %d";
+"Shift-click to select photos" = "Nhấn Shift + nhấp để chọn ảnh";
+// Save availability
+"Save to Desktop (inbox or Desktop only)" = "Lưu vào Màn hình nền (chỉ mục từ Clipline hoặc Màn hình nền)";
+
+/* Open at login, offered on each install and update */
+
+/* Copied text */
+"Text you copy hangs on the line too" = "Văn bản bạn sao chép cũng được treo lên dây";
+"Links you copy hang on the line too" = "Liên kết bạn sao chép cũng được treo lên dây";
+
+/* Searching the line */
+"Search the line" = "Tìm trên dây phơi";
+"%d of %d" = "%d / %d";
+
+/* Zoom on hover */
+"Zoom on hover" = "Phóng to khi di chuột";
+
+/* Offered once: hang what you copy */
+
+/* Screenshot location */
+"Screenshot location" = "Vị trí ảnh chụp";
+"Choose Folder…" = "Chọn thư mục…";
+"Clipline’s hidden folder" = "Thư mục ẩn của Clipline";
+"Screenshots saved in a folder you choose stay there when you take them off the line." = "Ảnh chụp lưu trong thư mục bạn chọn vẫn ở đó khi bạn gỡ chúng khỏi dây.";
+"Could not use the screenshot folder" = "Không thể dùng thư mục ảnh chụp";
+"Choose a writable folder and try again." = "Hãy chọn một thư mục có thể ghi và thử lại.";
+
+/* Where the line comes down from */
+"Area" = "Vùng";
+"Middle of the menu bar" = "Giữa thanh menu";
+"Small middle" = "Giữa (hẹp)";
+"Whole menu bar" = "Toàn bộ thanh menu";
+"Top left corner" = "Góc trên bên trái";
+"Top right corner" = "Góc trên bên phải";
+"Clipline icon only" = "Chỉ biểu tượng Clipline";
+"Nowhere (shortcut only)" = "Không ở đâu (chỉ phím tắt)";
+"Leave out the notch" = "Bỏ qua tai thỏ";
+"Delay" = "Độ trễ";
+"Short wait" = "Ngắn";
+"Medium wait" = "Vừa";
+"Long wait" = "Dài";
+"Very long wait" = "Rất dài";
+"Drag across the bar to add a part. Drag a part or its ends to change it, click it and press Delete to remove it. Return to save, Esc to cancel." = "Kéo dọc thanh để thêm một phần. Kéo một phần hoặc hai đầu của nó để thay đổi; bấm vào nó rồi nhấn Delete để xóa. Return để lưu, Esc để hủy.";
+
+/* When the line is full */
+"When the line is full" = "Khi dây phơi đã đầy";
+"Leave the oldest in its folder" = "Giữ tấm cũ nhất trong thư mục của nó";
+"Move the oldest to the Trash" = "Chuyển tấm cũ nhất vào Thùng rác";
+
+/* Keep on line, your own number */
+"%d photos" = "%d ảnh";
+"Custom…" = "Tùy chỉnh…";
+"How many photos the line keeps, from 1 to 100." = "Số ảnh dây phơi giữ lại, từ 1 đến 100.";
+"OK" = "OK";
+"Cancel" = "Hủy";
+
+/* Open With */
+"Open With" = "Mở bằng";
+"%@ (default)" = "%@ (mặc định)";
+"Other…" = "Khác…";
+
+/* Passwords */
+"Passwords" = "Mật khẩu";
+"Off" = "Tắt";
+"Keep hidden on the line for" = "Ẩn trên dây phơi trong";
+"Passwords you copy from a password manager hang hidden, and only for a moment" = "Mật khẩu bạn sao chép từ trình quản lý mật khẩu được treo ở dạng ẩn, và chỉ trong chốc lát";
+
+/* Keep the line down */
+"Keep the line down" = "Giữ dây phơi luôn hạ xuống";
+
+/* Keep on line, for how long */
+"For how long" = "Trong bao lâu";
+"Always" = "Luôn giữ";
+"How long a photo stays on the line, up to 30 days." = "Thời gian một ảnh ở lại trên dây phơi, tối đa 30 ngày.";
+"days" = "ngày";
+"hours" = "giờ";
+"minutes" = "phút";
+
+/* Only on this desktop */
+"Only on this desktop" = "Chỉ trên màn hình nền này";
+"Save" = "Lưu";

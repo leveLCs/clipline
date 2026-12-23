@@ -138,7 +138,8 @@ final class CaptureController {
             do {
                 if selection.mode == .hang {
                     let url = try await Task.detached(priority: .userInitiated) {
-                        try CaptureStorage.save(crop)
+                        // A chosen folder may be on a drive that is away.
+                        try (try? CaptureStorage.save(crop)) ?? CaptureStorage.save(crop, folder: Inbox.privateFolder)
                     }.value
                     guard self.session == current else { return }
                     self.finish()

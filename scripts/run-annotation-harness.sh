@@ -11,7 +11,7 @@ swiftc -parse-as-library -o "$APP/Contents/MacOS/AnnotationQA" \
  Sources/Clipline/AnnotationRecognition.swift Sources/Clipline/AnnotationToolbar.swift \
  Sources/Clipline/AnnotationInspector.swift Sources/Clipline/Markup.swift \
  Sources/Clipline/TextRecognition.swift Sources/Clipline/DdddOCR.swift \
- Sources/Clipline/Inbox.swift Sources/Clipline/Localization.swift \
+ Sources/Clipline/Inbox.swift Sources/Clipline/InboxSettings.swift Sources/Clipline/Localization.swift \
  Tests/CliplineTests/AnnotationHarness.swift
 cp -R Sources/Clipline/Resources/*.lproj "$APP/Contents/Resources/"
 cp Sources/Clipline/Resources/ddddocr_worker.py "$APP/Contents/Resources/"
