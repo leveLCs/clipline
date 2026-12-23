@@ -149,6 +149,9 @@ struct CaptureTests {
         let text = try require(TextRecognition.recognize(image))
         expect(text.contains("繁體中文測試"))
         expect(text.contains("Hello Clipline 2468"))
+        // An English or auto-detected pass drops the Chinese from this line.
+        let mixed = try require(TextRecognition.recognize(fixture(text: "請按 Install 安裝 Tailwind")))
+        for word in ["請按", "Install", "安裝", "Tailwind"] { expect(mixed.contains(word)) }
     }
 
     @MainActor

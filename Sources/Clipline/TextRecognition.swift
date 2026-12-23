@@ -3,15 +3,37 @@ import Vision
 
 enum TextRecognition {
     static func recognize(_ image: CGImage) throws -> String? {
-        let request = VNRecognizeTextRequest()
-        request.recognitionLevel = .accurate
-        let supported = try request.supportedRecognitionLanguages()
-        request.recognitionLanguages = ["zh-Hant", "en-US"].filter { supported.contains($0) }
-        request.usesLanguageCorrection = true
-        try VNImageRequestHandler(cgImage: image).perform([request])
-        let text = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+        let mixed = VNRecognizeTextRequest(), detected = VNRecognizeTextRequest()
+        let supported = try mixed.supportedRecognitionLanguages()
+        for request in [mixed, detected] {
+            request.recognitionLevel = .accurate
+            request.usesLanguageCorrection = true
+            request.recognitionLanguages = ["zh-Hant", "en-US"].filter { supported.contains($0) }
+        }
+        detected.automaticallyDetectsLanguage = true
+        try VNImageRequestHandler(cgImage: image).perform([mixed, detected])
+        // Chinese-first reading garbles English ("Helo", "fu11"), and language detection can drop the Chinese
+        // from a mixed line, so only lines without Chinese come from the detected pass.
+        let text = (mixed.results ?? []).compactMap { line -> String? in
+            guard let text = line.topCandidates(1).first?.string, isLatin(text) else {
+                return line.topCandidates(1).first?.string
+            }
+            let box = line.boundingBox
+            let slack = box.height * CGFloat(image.height) / CGFloat(image.width)
+            // Matching both ends skips lines the two passes split differently, which would lose or repeat words.
+            let match = detected.results?.first {
+                box.minY < $0.boundingBox.midY && $0.boundingBox.midY < box.maxY
+                    && abs($0.boundingBox.minX - box.minX) < slack && abs($0.boundingBox.maxX - box.maxX) < slack
+            }
+            return match?.topCandidates(1).first?.string ?? text
+        }
             .joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
         return text.isEmpty ? nil : text
+    }
+
+    private static func isLatin(_ text: String) -> Bool {
+        let letters = text.unicodeScalars.filter(\.properties.isAlphabetic)
+        return !letters.isEmpty && letters.allSatisfy { $0.value < 0x250 }
     }
 
     @MainActor
