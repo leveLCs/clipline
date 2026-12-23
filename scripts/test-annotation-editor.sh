@@ -10,4 +10,7 @@ swiftc -parse-as-library -o .build/checks/annotation-editor-checks \
  Sources/Clipline/AnnotationInspector.swift Sources/Clipline/Markup.swift \
  Sources/Clipline/TextRecognition.swift Sources/Clipline/DdddOCR.swift Sources/Clipline/Inbox.swift \
  Sources/Clipline/Localization.swift Tests/CliplineTests/AnnotationEditorTests.swift
-.build/checks/annotation-editor-checks
+CHECK_HOME="$(mktemp -d)"; trap 'rm -rf "$CHECK_HOME"' EXIT
+mkdir -p "$CHECK_HOME/Library/Application Support"
+# The editor keeps editable copies in Application Support; never the real one.
+CFFIXED_USER_HOME="$CHECK_HOME" .build/checks/annotation-editor-checks
